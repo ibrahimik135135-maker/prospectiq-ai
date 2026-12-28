@@ -7,14 +7,19 @@ const { clerkMiddleware, getAuth } = require('@clerk/express')
 
 const app = express()
 
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.FRONTEND_URL
+].filter(Boolean)
+
 app.use(cors({
-  origin: 'http://localhost:5173'
+  origin: allowedOrigins
 }))
 
 app.use(express.json({ limit: '32kb' }))
 
 app.use(clerkMiddleware({
-  authorizedParties: ['http://localhost:5173']
+  authorizedParties: allowedOrigins
 }))
 
 const pool = new Pool({
@@ -1832,7 +1837,7 @@ app.post('/api/unsubscribe/test-link', async (req, res) => {
 
     res.json({
       success: true,
-      url: `http://127.0.0.1:${process.env.PORT || 5000}/unsubscribe/${token}`
+      url: `${(process.env.BACKEND_URL || `http://127.0.0.1:${process.env.PORT || 5000}`).replace(/\/+$/, '')}/unsubscribe/${token}`
     })
 
   } catch (error) {
@@ -2161,6 +2166,10 @@ app.post('/api/sends/:id/outcome', async (req, res) => {
 // Start Server
 const PORT = process.env.PORT || 5000
 
-app.listen(PORT, '127.0.0.1', () => {
-  console.log(`Server running on http://localhost:${PORT}`)
-})
+if (!process.env.VERCEL) {
+  app.listen(PORT, '127.0.0.1', () => {
+    console.log(`Server running on http://localhost:${PORT}`)
+  })
+}
+
+module.exports = app
