@@ -1945,7 +1945,8 @@ app.post('/unsubscribe/:token', async (req, res) => {
          UPDATE unsubscribe_tokens
          SET used_at = COALESCE(used_at, NOW())
          WHERE token_hash = $1
-         AND mode = 'Test'
+         AND mode IN ('Test', 'Live')
+         
          RETURNING organization_id, recipient_email
        )
        INSERT INTO suppression_entries (
@@ -2163,6 +2164,7 @@ app.post('/api/sends/:id/outcome', async (req, res) => {
     })
   }
 })
+
 // Start Server
 const PORT = process.env.PORT || 5000
 
